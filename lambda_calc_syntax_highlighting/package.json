@@ -1,0 +1,25 @@
+{
+  "name": "lambda_calculus_syntax_highlighting",
+  "displayName": "Lambda Calculus Syntax Highlighting",
+  "description": "Syntax highlighting for lambda calculus interpreter source code",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.107.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [{
+      "id": "lambda",
+      "aliases": ["Lambda Calculus", "lambda"],
+      "extensions": [".lamdba"],
+      "configuration": "./language-configuration.json"
+    }],
+    "grammars": [{
+      "language": "lambda",
+      "scopeName": "source.lamdba",
+      "path": "./syntaxes/lambda.tmGrammar.json"
+    }]
+  }
+}

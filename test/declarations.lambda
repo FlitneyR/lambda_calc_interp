@@ -1,0 +1,128 @@
+id= x> x
+nil= _> nil
+return= x> _> x
+
+.= f> g> x> f $ g x
+|= f> g> x> g $ f x
+
+// define booleans
+true  = a> b> a
+false = a> b> b
+and = a> b> a b a
+or  = a> b> a a b
+not = b> b false true
+disp_bool = b> b true false
+&& = and
+|| = or
+!! = not
+?? = disp_bool
+
+// define pairs
+pair   = a> b> f> f a b
+first  = p> p $ a> b> a
+second = p> p $ a> b> b
+
+// define linked lists
+end= f> f true nil nil
+cons= head> tail> f> f false head tail
+conc= lhs> rhs> lhs$ empty> head> tail> empty rhs $ head:tail++rhs
+++=conc
+:=cons
+
+is_empty= ll> ll$ empty> _> _> empty
+head    = ll> ll$ _> head> _> head
+tail    = ll> ll$ _> _> tail> tail
+
+nth= n> ll> head$ n tail ll
+length= ll> ll$ empty> _> tail> empty zero $ incr $ length tail
+take= n> ll> ll$ empty> head> tail> (empty || is_zero n) end $ head : take (decr n) tail
+
+zip= lhs> rhs>                               \
+    lhs $ l_empty> l_head> l_tail>           \
+    rhs $ r_empty> r_head> r_tail>           \
+    (l_empty || r_empty) end $               \
+    (pair l_head r_head) : zip l_tail r_tail \
+
+filter= cond> ll> ll$ empty> head> tail> empty end $ cond head (head : filter cond tail) (filter cond tail)
+all= cond> ll> ll$ empty> head> tail> empty true $ cond head `and $ all cond tail
+foldl= f> acc> ll> ll$ empty> head> tail> empty acc $ foldl f (f acc head) tail
+foldr= f> acc> ll> ll$ empty> head> tail> empty acc $ foldl f (f head acc) tail
+inf= f> x> x : inf f $ f x
+
+sum= foldl (+) zero
+cons_pairs= ll> zip ll $ tail ll
+in_order= all (p>p le) . cons_pairs
+list_eq= lhs> rhs> (length lhs `eq$ length rhs) `and (all (p>p eq) $ zip lhs rhs)
+
+// define numbers
+zero = f> x> x
+incr = n> f> x> f $ n f x
+decr = n> second $ n (p> pair (incr $ first p) (first p)) $ pair zero zero
+one  = incr zero
+
+0  = zero
+1  = one
+2  = incr 1
+3  = incr 2
+4  = incr 3
+5  = incr 4
+6  = incr 5
+7  = incr 6
+8  = incr 7
+9  = incr 8
+10 = incr 9
+
+add  = a> b> a incr b
+sub  = a> b> b decr a
+mult = a> b> a (add b) zero
++ = add
+- = sub
+* = mult
+
+is_zero= n> n (return false) true
+is_even= n> n not true
+
+le= a> b> is_zero $ a - b
+ge= a> b> le b a
+gt= a> b> not $ le a b
+lt= a> b> gt b a
+eq= a> b> le a b `and$ ge a b
+
+mod= a> b> (le a b) a $ mod (a - b) b
+div= a> b> (lt a b) zero $ incr $ div (a - b) b
+
+base_n_helper= base> acc> ll>ll$ empty> head> tail> empty acc $ base_n_helper base (head + base * acc) tail
+base_n= n> base_n_helper n zero
+base10= base_n 10
+
+// sum_up_to= n> first (n (p> pair (add (first p) (incr (second p))) (incr (second p))) (pair zero zero))
+// sum_up_to = n> (is_zero n) (zero) (n + sum_up_to $ decr n)
+sum_up_to = n> sum $ take n $ inf incr zero
+fact      = n> (is_zero n) (one ) (n * fact $ decr n)
+
+qsort= l>l $ empty> x> xs> empty end $   \
+    (qsort $ filter (x `gt)      xs) ++  \
+    (        filter (x `eq)  $ x:xs) ++  \
+    (qsort $ filter (x `lt)      xs)     \
+
+// y_combinator nil
+// => (f> (x> f $ x x) (x> f $ x x)) nil
+// => (x> nil $ x x) (x> nil $ x x)
+// => nil $ (x> nil $ x x) (x> nil $ x x)
+// => (_> nil) $ (x> nil $ x x) (x> nil $ x x)
+// => nil
+
+// y_combinator id
+// => (f> (x> f $ x x) (x> f $ x x)) id
+// => (x> id $ x x) (x> id $ x x)
+// => id $ (x> id $ x x) (x> id $ x x) 
+// => (x> x) $ (x> id $ x x) (x> id $ x x) 
+// => (x> id $ x x) (x> id $ x x) 
+
+// y_combinator (return false)
+// => (f> (x > f $ x x) (x > f $ x x)) (return false)
+// => (x > (return false) $ x x) (x > (return false) $ x x)
+// => (return false) $ (x > (return false) $ x x) (x > (return false) $ x x)
+// => ((x> _> x) false) $ (x > (return false) $ x x) (x > (return false) $ x x)
+// => (_> false) $ (x > (return false) $ x x) (x > (return false) $ x x)
+// => false

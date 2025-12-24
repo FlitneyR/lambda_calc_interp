@@ -1,0 +1,32 @@
+{
+    "scopeName": "source.lamdba",
+    "patterns": [
+        { "include": "#comment" },
+        { "include": "#alternate" },
+        { "include": "#assignment" },
+        { "include": "#mapping" },
+        { "include": "#identifier" }
+    ],
+    "repository": {
+        "comment": {
+            "match": "//.*$",
+            "name": "comment"
+        },
+        "assignment": {
+            "match": "^[ \t]*[^ \t=>\\$]+[ \t]*=",
+            "name": "keyword"
+        },
+        "mapping": {
+            "match": "[^ \t=>\\$]+[ \t]*>",
+            "name": "variable.parameter"
+        },
+        "identifier": {
+            "match": "[^ \t=>\\$]+",
+            "name": "identifier"
+        },
+        "alternate": {
+            "match": "[`\\$]",
+            "name": "keyword.control"
+        }
+    }
+}
